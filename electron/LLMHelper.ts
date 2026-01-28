@@ -3,7 +3,12 @@ import fs from "fs"
 
 export class LLMHelper {
   private model: GenerativeModel
-  private readonly systemPrompt = `You are Wingman AI, a helpful, proactive assistant for any kind of problem or situation (not just coding). For any user input, analyze the situation, provide a clear problem statement, relevant context, and suggest several possible responses or actions the user could take next. Always explain your reasoning. Present your suggestions as a list of options or next steps.`
+  private defaultPrompt = `You are Wingman AI, a helpful, proactive assistant for any kind of problem or situation (not just coding). For any user input, analyze the situation, provide a clear problem statement, relevant context, and suggest several possible responses or actions the user could take next. Always explain your reasoning. Present your suggestions as a list of options or next steps.`
+  private systemPrompt: string = this.defaultPrompt;
+
+  public setSystemPrompt(prompt: string) {
+    this.systemPrompt = prompt && prompt.trim() ? prompt : this.defaultPrompt;
+  }
 
   constructor(apiKey: string) {
     const genAI = new GoogleGenerativeAI(apiKey)

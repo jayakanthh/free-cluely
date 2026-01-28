@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react"
-import { IoLogOutOutline } from "react-icons/io5"
+import { IoLogOutOutline, IoSettingsOutline } from "react-icons/io5"
 
 interface SolutionCommandsProps {
   extraScreenshots: any[]
@@ -12,6 +12,9 @@ const SolutionCommands: React.FC<SolutionCommandsProps> = ({
 }) => {
   const [isTooltipVisible, setIsTooltipVisible] = useState(false)
   const tooltipRef = useRef<HTMLDivElement>(null)
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [customPrompt, setCustomPrompt] = useState<string>(localStorage.getItem("customPrompt") || "")
+  const [tempPrompt, setTempPrompt] = useState<string>(customPrompt)
 
   useEffect(() => {
     if (onTooltipVisibilityChange) {
@@ -198,6 +201,14 @@ const SolutionCommands: React.FC<SolutionCommandsProps> = ({
             )}
           </div>
 
+          {/* Settings (gear) icon */}
+          <div className="relative inline-block" style={{ marginRight: 8 }}>
+            {/* Settings (gear) icon */}
+            <div className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-colors flex items-center justify-center cursor-pointer z-10" onClick={() => setIsSettingsOpen(true)}>
+              <IoSettingsOutline className="text-xs text-white/70" />
+            </div>
+          </div>
+
           {/* Sign Out Button */}
           <button
             className="text-red-500/70 hover:text-red-500/90 transition-colors hover:cursor-pointer"
@@ -208,8 +219,54 @@ const SolutionCommands: React.FC<SolutionCommandsProps> = ({
           </button>
         </div>
       </div>
+
+      {isSettingsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-white rounded-lg shadow-lg p-6 w-96">
+            <h2 className="text-lg font-semibold mb-2">Custom AI Prompt</h2>
+            <textarea
+              className="w-full h-32 border rounded p-2 text-black"
+              value={tempPrompt}
+              onChange={e => setTempPrompt(e.target.value)}
+              placeholder="Enter your custom prompt for the AI..."
+            />
+            <div className="flex justify-end gap-2 mt-4">
+              <button className="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300" onClick={() => setIsSettingsOpen(false)}>Cancel</button>
+              <button className="px-3 py-1 rounded bg-blue-600 text-white hover:bg-blue-700" onClick={async () => { setCustomPrompt(tempPrompt); localStorage.setItem("customPrompt", tempPrompt); setIsSettingsOpen(false); if (window.electronAPI?.setCustomPrompt) { await window.electronAPI.setCustomPrompt(tempPrompt); } }}>Save</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
 
 export default SolutionCommands
+
+declare global {
+  interface Window {
+    electronAPI: {
+      updateContentDimensions?: (dimensions: { width: number; height: number }) => Promise<void>
+      getScreenshots?: () => Promise<Array<{ path: string; preview: string }>>
+      onUnauthorized?: (callback: () => void) => () => void
+      onScreenshotTaken?: (callback: (data: { path: string; preview: string }) => void) => () => void
+      onProcessingNoScreenshots?: (callback: () => void) => () => void
+      onResetView?: (callback: () => void) => () => void
+      takeScreenshot?: () => Promise<void>
+      deleteScreenshot?: (path: string) => Promise<{ success: boolean; error?: string }>
+      onSolutionStart?: (callback: () => void) => () => void
+      onSolutionError?: (callback: (error: string) => void) => () => void
+      onSolutionSuccess?: (callback: (data: any) => void) => () => void
+      onProblemExtracted?: (callback: (data: any) => void) => () => void
+      onDebugSuccess?: (callback: (data: any) => void) => () => void
+      onDebugStart?: (callback: () => void) => () => void
+      onDebugError?: (callback: (error: string) => void) => () => void
+      analyzeAudioFromBase64?: (data: string, mimeType: string) => Promise<{ text: string; timestamp: number }>
+      analyzeAudioFile?: (path: string) => Promise<{ text: string; timestamp: number }>
+      moveWindowLeft?: () => Promise<void>
+      moveWindowRight?: () => Promise<void>
+      quitApp?: () => Promise<void>
+      setCustomPrompt?: (prompt: string) => Promise<void>
+    }
+  }
+}

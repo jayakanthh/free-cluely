@@ -155,4 +155,8 @@ export class ProcessingHelper {
   public getLLMHelper() {
     return this.llmHelper;
   }
+
+  public setSystemPrompt(prompt: string) {
+    this.llmHelper.setSystemPrompt(prompt);
+  }
 }

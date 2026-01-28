@@ -103,6 +103,17 @@ export function initializeIpcHandlers(appState: AppState): void {
     }
   })
 
+  // IPC handler for setting custom AI prompt
+  ipcMain.handle("set-custom-prompt", async (event, prompt: string) => {
+    try {
+      appState.processingHelper.setSystemPrompt(prompt)
+      return { success: true }
+    } catch (error: any) {
+      console.error("Error setting custom prompt:", error)
+      return { success: false, error: error.message }
+    }
+  })
+
   ipcMain.handle("quit-app", () => {
     app.quit()
   })
